@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SUDO MDM 教師操作指南</title>
+<style>
+body{margin:0;background:light-dark(#f1f7f5,#10191a);color-scheme:light dark}
+#sudo-guide{max-width:1152px;margin:auto}
+#sudo-guide figure{margin:14px 0}
+#sudo-guide img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+#sudo-guide details{margin-top:16px}
+#sudo-guide summary{padding:10px 0;font-weight:650}
+</style>
+</head>
+<body>
+<section id="sudo-guide" lang="zh-Hant">
+  <header><b>SUDO MDM</b><span>教師操作指南</span></header>
+  <main>
+    <h1>今天想完成什麼？</h1>
+    <label for="sudo-search">搜尋設定步驟</label>
+    <input id="sudo-search" type="search" placeholder="試試「開課」、「改名」或「App 裝不上」">
+    <div class="shortcuts">
+      <button data-query="開課">開啟課堂</button>
+      <button data-query="安裝 App">安裝 App</button>
+      <button data-query="App 裝不上">App 裝不上</button>
+    </div>
+    <div id="sudo-content"></div>
+    <p id="sudo-status" class="status" role="status"></p>
+  </main>
+</section>
+<style>
+#sudo-guide{color-scheme:light dark;--ink:light-dark(#162d30,#ebf6f4);--surface:light-dark(#fff,#162325);--canvas:light-dark(#f1f7f5,#10191a);--line:light-dark(#c8ded8,#405a58);--teal:light-dark(#00635a,#a3e6da);--soft:light-dark(#49615d,#b7cdca);background:var(--canvas);color:var(--ink);font:16px/1.55 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+#sudo-guide header{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--line);background:var(--surface)}
+#sudo-guide header b{color:var(--teal);letter-spacing:1px} #sudo-guide header span{font-size:14px;color:var(--soft)}
+#sudo-guide main{padding:24px clamp(16px,5vw,48px) 28px}
+#sudo-guide h1{font-size:clamp(27px,5vw,42px);margin:0 0 14px;line-height:1.2} #sudo-guide h2{font-size:21px;margin:0 0 10px} #sudo-guide p{margin:0 0 8px}
+#sudo-guide label{display:block;font-weight:650;margin-bottom:5px}
+#sudo-guide input,#sudo-guide button{box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:9px 13px}
+#sudo-guide input{width:100%;border-color:var(--teal)} #sudo-guide button:hover{border-color:var(--teal)} #sudo-guide button:focus-visible,#sudo-guide input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#sudo-guide .shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px} #sudo-guide .shortcuts button{color:var(--teal);font-size:14px}
+#sudo-guide .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+#sudo-guide .entry{display:block;width:100%;text-align:left} #sudo-guide .entry strong{display:block;color:var(--teal)} #sudo-guide small{display:block;color:var(--soft);font-size:13px}
+#sudo-guide .back{margin-bottom:12px} #sudo-guide .status{margin:10px 0 0;color:var(--soft);font-size:13px}
+#sudo-guide li{margin:6px 0} #sudo-guide article{padding:16px;border-left:3px solid var(--teal);background:var(--surface)}
+</style>
+<script>
+(() => {
+  const root = document.getElementById('sudo-guide');
+  const search = root.querySelector('input');
+  const content = root.querySelector('#sudo-content');
+  const status = root.querySelector('#sudo-status');
+  const groups = [
+    ['新手先看','登入、認識後台與載具狀態',[
+      ['登入管理後台','管理者','10–12','登入 帳號 首頁 側邊欄'],
+      ['查看載具資訊','管理者','13–15','平板 iPad 使用數據 狀態']]],
+    ['上課與班級','開啟課堂、準備教師載具與帳號',[
+      ['登入 App 並開啟課堂','授課教師','120–125','開課 上課 Apple Classroom 班級 課堂',
+        ['在教師載具上開啟 SUDO MDM App，登入教師帳號。','選擇這堂課要用的標籤與班級。','開啟 Apple「課堂」App，選擇班級進入課堂。'],
+        '開始前請由管理者完成教師帳號與班級設定。','在 Apple「課堂」App 中看到所選班級，就可以進入上課。'],
+      ['設定課堂教師載具','管理者','106–114','教師 iPad 老師平板 Apple Classroom 教師身分'],
+      ['建立教師帳號、用戶群組與載具標籤','管理者','115–119','班級 Teacher 建帳號 分組']]],
+    ['App 與教材','安裝 App、匯入授權、上傳教材',[
+      ['安裝 VPP App','管理者','70–75','安裝 App 推送 派送 批量 安裝應用程式'],
+      ['同步 VPP 授權與管理 App 標籤','管理者','29–37','匯入 授權 ASM 採購 應用程式'],
+      ['上傳電子書或 PDF','管理者','38–39','教材 檔案 電子書'],
+      ['設定校內 App 商店與 App 參數','管理者','84–92','商店 Chrome 無痕 Goodnotes']]],
+    ['平板管理','更名、分組、更新及學生自帶設備',[
+      ['更改一台載具名稱','管理者','16–17','改名 更名 裝置名稱 iPad 名稱 平板',
+        ['在後台依序開啟「載具」和「載具管理」。','點選要更名的載具，選「更改載具名稱」。','輸入新名稱，按「確定」。'],
+        '先確認載具清單中選到正確的平板。','回到載具清單確認新名稱。'],
+      ['批次更名與載具分組','管理者','18–25','改名 更名 Excel 匯入 標籤 群組'],
+      ['更改機構標誌','管理者','26–27','學校 標誌 Logo'],
+      ['建立智慧標籤','管理者','94–98','依條件搜尋 自動分組'],
+      ['更新單台載具系統','管理者','99–104','iPadOS 系統更新 更新進度'],
+      ['設定 BYOD 自帶設備','管理者','127–140','自攜 自帶 學生平板 批量 Excel']]],
+    ['網路、限制與自動化','Wi-Fi、主畫面配置與排程',[
+      ['建立 Wi-Fi 描述檔與標籤','管理者','41–48','WiFi 無線網路 上網 描述檔 安全類型'],
+      ['設定 App、網站限制及主畫面','管理者','50–59','隱藏 App 黑名單 白名單 圖示'],
+      ['設定自動化部署與排程','管理者','61–68、142','定時 排程 自動派送']]],
+    ['卡關排查','查派送進度、待處理與失敗指令',[
+      ['App 裝不上？查看指令派送結果','管理者','78–83','安裝失敗 裝不上 沒收到 Pending 重派',
+        ['派送後點選狀態百分比，或到「報告 → MDM 日誌」查看該筆指令。','打開詳細資料，確認目標載具目前顯示的狀態。','若顯示待處理或失敗，依介面提供的「處理方式」查看可用操作。'],
+        '先找到剛派送的指令。','重派後可回到同一處查看最新狀態。']]]
+  ];
+  const topics = groups.flatMap(([group, , articles], index) => articles.map(article => ({group, index, article})));
+const stepNotes = [
+  ['開啟 SUDO MDM 管理後台，用學校提供的管理者帳號登入。','在首頁查看載具統計。使用左側設定列切換到載具、應用程式等功能。'],
+  ['開啟「載具 → 載具管理」，在清單中找出目標平板。','點選載具查看詳細資訊。需要確認使用情況時，展開「載具使用數據」查看報告記錄。'],
+  null,
+  ['在「載具管理」選取教師使用的 iPad，將它設定為班級課堂教師身分。','用教師載具標籤篩出教師機，在該組安裝 Apple「課堂」App。','依手冊所示派送課堂描述檔，在教師機開啟「課堂」App，確認學生班級出現。'],
+  ['開啟「用戶 → 用戶管理 → 新增」，填寫教師資料，帳戶類型選 Teacher。','在「用戶 → 用戶群組 → 新增」建立班級群組。','開啟「載具 → 載具標籤 → 新增」，建立課堂使用的載具標籤。'],
+  ['一台平板：在「載具 → 載具管理」開啟目標載具的「操作」，選擇安裝 VPP 應用程式。','多台平板：在「批量操作 → 應用程式 → 安裝 VPP 應用程式」選取目標載具或標籤。','勾選要安裝的 App，按「確定」。派送後到「報告 → MDM 日誌」確認結果。'],
+  ['在 Apple School Manager 完成 App 授權採購。','回到 SUDO MDM，開啟「VPP → VPP 設定」，選擇「同步 VPP 程式」並確認。','若要分組管理，開啟「應用程式與電子書 → 應用程式 → 應用程式標籤 → 新增」。命名並儲存後，在標籤的「操作 → 設置應用程式」勾選要加入的 App。'],
+  ['前往「應用程式與電子書」的電子書設定頁，選擇新增。','填寫電子書資料並選取要上傳的檔案。送出後在電子書清單確認。'],
+  ['在應用程式標籤找到目標群組，選「操作 → 設置本機構 App Store」。可到平板的 SUDO Student App 確認商店內容。','設定 Chrome 或 Goodnotes 時，從應用程式管理找到 App，進入「操作 → 編輯 → 應用程式設定」。依下方對應畫面輸入參數並儲存。','針對 Chrome，依畫面所示對目標載具執行「更新應用程式設定」。'],
+  null,
+  ['批次更名：在載具管理右上角三點選單選「由 Excel 更改載具名稱」，下載樣本。填入資料後上傳。','建立標籤：開啟「載具 → 載具標籤 → 新增」，命名後選取要加入的載具。','批次設定標籤：從載具管理的 Excel 匯入功能下載樣本，填好對應關係後上傳。'],
+  ['從後台首頁進入機構設定，依畫面找到目前的機構標誌。','上傳新圖檔並儲存，回到首頁確認標誌。'],
+  ['在「載具管理」開啟搜尋，選取條件（例如作業系統）並搜尋。','在結果中選「儲存到智慧標籤」，輸入名稱後儲存。','回到載具管理選擇新標籤，確認出現符合條件的平板。'],
+  ['在載具管理點選目標載具，開啟「操作 → 進階 → 系統更新」。','選擇可用版本並確定，查看系統更新狀態，確認下載進度。','下載完成後，依下方操作畫面完成安裝流程。'],
+  ['單台：進入 BYOD 頁面按「新增」，上傳圖片並填寫基本資料與對應載具序號。','批次：先準備載具序號、學生資料和圖片 ZIP。選取目標載具群組，使用「批量操作 → 特別 → 設置 BYOD」。','確認載具已標為 BYOD。使用右上角三點選單的「由 Excel 匯入」，選取資料檔及圖片 ZIP，完成上傳後核對名單。'],
+  ['開啟「描述檔管理 → 新增描述檔」，設定名稱並選擇 Wi-Fi。','填寫網路名稱（SSID）並選擇學校網路對應的安全類型。依所選類型填寫所需欄位後儲存。','需要分組時，從「描述檔標籤 → 新增」建立標籤，再將剛建立的描述檔加入。'],
+  ['在「機構政策」設定要隱藏的 App，或依畫面設定網址及 App 的黑白名單。儲存前先核對名單。','調整桌面時，開啟「載具 → 主畫面圖示排列 → 新增」，建立版面並排列圖示。','回到載具管理，在「操作 → 設定 → 設置主畫面圖示排列」選擇版本並派送。'],
+  ['開啟「載具 → 自動化部署 → 新增」，設定名稱與適用載具。','選擇要執行的指令和對應項目，儲存後確認設定。','需要定時執行時，開啟「載具 → 排程表 → 新增」，依畫面設定執行項目、時間和適用對象。'],
+  null
+];
+  const heading = title => '<h2>' + title + '</h2>';
+  const button = (title, subtitle, attr) => '<button class="entry" ' + attr + '><strong>' + title + '</strong><small>' + subtitle + '</small></button>';
+  const back = '<button class="back" data-back>' + '返回</button>';
+  const sourcePages = text => text.split('、').flatMap(range => {
+    const [start, end = start] = range.split('–').map(Number);
+    return Array.from({length: end - start + 1}, (_, i) => start + i);
+  });
+  let category = null;
+  let active = null;
+  function draw(focus = false) {
+    const query = search.value.normalize('NFKC').toLowerCase().trim();
+    let message = '';
+    if (active !== null) {
+      const {group, article} = topics[active];
+      const [title, role, pages, , steps, before, check] = article;
+      const instructions = steps || stepNotes[active];
+      const screenshots = sourcePages(pages).map((page, index) =>
+        '<figure><a href="screens/' + page + '.jpg" target="_blank" rel="noopener" aria-label="放大操作畫面 ' + (index + 1) + '"><img src="screens/' + page + '.jpg" loading="lazy" width="1440" height="810" alt="' + title + '，操作畫面 ' + (index + 1) + '"></a></figure>').join('');
+      content.innerHTML = back + '<article><small>' + group + ' ／ ' + role + '</small>' + heading(title)
+        + (before ? '<p><b>開始前</b>　' + before + '</p>' : '')
+        + '<ol>' + instructions.map(step => '<li>' + step + '</li>').join('') + '</ol>'
+        + (check ? '<p><b>完成確認</b>　' + check + '</p>' : '')
+        + '<details><summary>查看並放大操作畫面（' + sourcePages(pages).length + ' 張）</summary>' + screenshots + '</details></article>';
+      message = title;
+    } else if (query || category !== null) {
+      const terms = query.split(/\s+/);
+      const matches = topics.filter(({group, index, article}) => query
+        ? terms.every(term => [group, ...article.flat(), ...(stepNotes[topics.findIndex(topic => topic.article === article)] || [])].join(' ').normalize('NFKC').toLowerCase().includes(term))
+        : index === category);
+      content.innerHTML = back + heading(query ? '搜尋結果' : groups[category][0])
+        + (matches.length ? '<div class="grid">' + matches.map(topic => button(topic.article[0], topic.group + ' ／ ' + topic.article[1], 'data-article="' + topics.indexOf(topic) + '"')).join('') + '</div>'
+        : '<p>找不到相關主題。試試較短的詞，例如「課堂」、「改名」或「Wi-Fi」。</p>');
+      message = '共 ' + matches.length + ' 個主題';
+    } else {
+      content.innerHTML = heading('依任務找教學') + '<div class="grid">' + groups.map(([title, desc], index) => button(title, desc, 'data-group="' + index + '"')).join('') + '</div>';
+    }
+    status.textContent = message;
+    if (focus) (content.querySelector('button') || search).focus();
+  }
+  search.addEventListener('input', () => { category = null; active = null; draw(); });
+  root.addEventListener('click', event => {
+    const control = event.target.closest('button');
+    if (!control) return;
+    if (control.hasAttribute('data-back')) {
+      if (active !== null) active = null;
+      else { category = null; search.value = ''; }
+    } else if (control.dataset.query) {
+      search.value = control.dataset.query;
+      category = null;
+      active = null;
+    } else if (control.dataset.group !== undefined) category = Number(control.dataset.group);
+    else if (control.dataset.article !== undefined) active = Number(control.dataset.article);
+    draw(true);
+  });
+  draw();
+})();
+</script>
+
+</body></html>
+
