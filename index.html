@@ -19,12 +19,7 @@ body{margin:0;background:light-dark(#f1f7f5,#10191a);color-scheme:light dark}
   <main>
     <h1>今天想完成什麼？</h1>
     <label for="sudo-search">搜尋設定步驟</label>
-    <input id="sudo-search" type="search" placeholder="試試「開課」、「改名」或「App 裝不上」">
-    <div class="shortcuts">
-      <button data-query="開課">開啟課堂</button>
-      <button data-query="安裝 App">安裝 App</button>
-      <button data-query="App 裝不上">App 裝不上</button>
-    </div>
+    <input id="sudo-search" type="search" placeholder="試試「Web Clip」、「網頁捷徑」或「開課」">
     <div id="sudo-content"></div>
     <p id="sudo-status" class="status" role="status"></p>
   </main>
@@ -38,7 +33,9 @@ body{margin:0;background:light-dark(#f1f7f5,#10191a);color-scheme:light dark}
 #sudo-guide label{display:block;font-weight:650;margin-bottom:5px}
 #sudo-guide input,#sudo-guide button{box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:9px;min-height:44px;padding:9px 13px}
 #sudo-guide input{width:100%;border-color:var(--teal)} #sudo-guide button:hover{border-color:var(--teal)} #sudo-guide button:focus-visible,#sudo-guide input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-#sudo-guide .shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px} #sudo-guide .shortcuts button{color:var(--teal);font-size:14px}
+#sudo-guide #sudo-content{margin-top:22px}
+#sudo-guide .popular{margin-bottom:26px}
+#sudo-guide .popular .entry:first-child{border-color:var(--teal)}
 #sudo-guide .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
 #sudo-guide .entry{display:block;width:100%;text-align:left} #sudo-guide .entry strong{display:block;color:var(--teal)} #sudo-guide small{display:block;color:var(--soft);font-size:13px}
 #sudo-guide .back{margin-bottom:12px} #sudo-guide .status{margin:10px 0 0;color:var(--soft);font-size:13px}
@@ -84,6 +81,28 @@ body{margin:0;background:light-dark(#f1f7f5,#10191a);color-scheme:light dark}
         '先找到剛派送的指令。','重派後可回到同一處查看最新狀態。']]]
   ];
   const topics = groups.flatMap(([group, , articles], index) => articles.map(article => ({group, index, article})));
+  topics.push({group:groups[4][0], index:4, article:[
+    '新增 Web Clip 網頁捷徑','管理者','42、61–64、78–83',
+    'webclip 網頁捷徑 網站捷徑 網頁剪輯 網站圖示 加到主畫面 加入主畫面 首頁圖示',
+    [
+      '用管理者帳號進入 SUDO MDM。左側點「描述檔 → 描述檔管理」，按「新增」。',
+      '輸入描述檔名稱，例如「五年級學習網站」。按「新增設定」，選「Web Clip」（在 Wi-Fi 上方）。',
+      '填寫圖示標籤（學生在主畫面看到的名稱）與完整網址，包含 https://。可依需要設定圖示、是否全螢幕及是否允許移除。儲存描述檔。',
+      '若要派送給一批 iPad，到「載具 → 自動化部署」新增設定，指定測試載具或群組，勾選剛建立的 Web Clip 描述檔並設為安裝。',
+      '到測試 iPad 的主畫面找剛建立的圖示，點開確認是正確的網頁。若圖示沒出現，先到「報告 → MDM 日誌」查看該台載具的派送狀態。'
+    ],
+    '先準備完整網址、圖示名稱與一台已納管的測試 iPad。',
+    '測試 iPad 能從主畫面開啟正確網頁後，再套用到其他班級載具。',
+    'https://support.apple.com/zh-tw/guide/deployment/depbc7c7808/web'
+  ]});
+  const popular = [
+    ['新增網頁捷徑（Web Clip）','把網站放到 iPad 主畫面','新增 Web Clip 網頁捷徑'],
+    ['開啟 Apple 課堂','登入教師帳號並選班級','登入 App 並開啟課堂'],
+    ['派送 App','安裝到一台或多台 iPad','安裝 VPP App'],
+    ['設定 Wi-Fi','建立無線網路描述檔','建立 Wi-Fi 描述檔與標籤'],
+    ['更改平板名稱','在載具清單辨認每一台 iPad','更改一台載具名稱'],
+    ['查看派送結果','處理 App 沒收到或安裝失敗','App 裝不上？查看指令派送結果']
+  ];
 const stepNotes = [
   ['開啟 SUDO MDM 管理後台，用學校提供的管理者帳號登入。','在首頁查看載具統計。使用左側設定列切換到載具、應用程式等功能。'],
   ['開啟「載具 → 載具管理」，在清單中找出目標平板。','點選載具查看詳細資訊。需要確認使用情況時，展開「載具使用數據」查看報告記錄。'],
@@ -119,7 +138,7 @@ const stepNotes = [
     let message = '';
     if (active !== null) {
       const {group, article} = topics[active];
-      const [title, role, pages, , steps, before, check] = article;
+      const [title, role, pages, , steps, before, check, source] = article;
       const instructions = steps || stepNotes[active];
       const screenshots = sourcePages(pages).map((page, index) =>
         '<figure><a href="screens/' + page + '.jpg" target="_blank" rel="noopener" aria-label="放大操作畫面 ' + (index + 1) + '"><img src="screens/' + page + '.jpg" loading="lazy" width="1440" height="810" alt="' + title + '，操作畫面 ' + (index + 1) + '"></a></figure>').join('');
@@ -127,7 +146,9 @@ const stepNotes = [
         + (before ? '<p><b>開始前</b>　' + before + '</p>' : '')
         + '<ol>' + instructions.map(step => '<li>' + step + '</li>').join('') + '</ol>'
         + (check ? '<p><b>完成確認</b>　' + check + '</p>' : '')
-        + '<details><summary>查看並放大操作畫面（' + sourcePages(pages).length + ' 張）</summary>' + screenshots + '</details></article>';
+        + (source ? '<p>下方首張畫面可看到 Web Clip 的選單位置，其餘畫面示範通用的描述檔派送與查詢流程。</p>' : '')
+        + '<details' + (source ? ' open' : '') + '><summary>查看並放大操作畫面（' + sourcePages(pages).length + ' 張）</summary>' + screenshots + '</details>'
+        + (source ? '<p><a href="' + source + '">Apple Web Clip 欄位說明</a></p>' : '') + '</article>';
       message = title;
     } else if (query || category !== null) {
       const terms = query.split(/\s+/);
@@ -136,10 +157,13 @@ const stepNotes = [
         : index === category);
       content.innerHTML = back + heading(query ? '搜尋結果' : groups[category][0])
         + (matches.length ? '<div class="grid">' + matches.map(topic => button(topic.article[0], topic.group + ' ／ ' + topic.article[1], 'data-article="' + topics.indexOf(topic) + '"')).join('') + '</div>'
-        : '<p>找不到相關主題。試試較短的詞，例如「課堂」、「改名」或「Wi-Fi」。</p>');
+        : '<p>找不到相關主題。試試較短的詞，例如「Web Clip」、「課堂」或「Wi-Fi」。</p>');
       message = '共 ' + matches.length + ' 個主題';
     } else {
-      content.innerHTML = heading('依任務找教學') + '<div class="grid">' + groups.map(([title, desc], index) => button(title, desc, 'data-group="' + index + '"')).join('') + '</div>';
+      content.innerHTML = '<section class="popular">' + heading('常用操作') + '<div class="grid">'
+        + popular.map(([title, desc, topic]) => button(title, desc, 'data-article="' + topics.findIndex(({article}) => article[0] === topic) + '"')).join('')
+        + '</div></section>' + heading('依任務找教學') + '<div class="grid">'
+        + groups.map(([title, desc], index) => button(title, desc, 'data-group="' + index + '"')).join('') + '</div>';
     }
     status.textContent = message;
     if (focus) (content.querySelector('button') || search).focus();
@@ -151,10 +175,6 @@ const stepNotes = [
     if (control.hasAttribute('data-back')) {
       if (active !== null) active = null;
       else { category = null; search.value = ''; }
-    } else if (control.dataset.query) {
-      search.value = control.dataset.query;
-      category = null;
-      active = null;
     } else if (control.dataset.group !== undefined) category = Number(control.dataset.group);
     else if (control.dataset.article !== undefined) active = Number(control.dataset.article);
     draw(true);
